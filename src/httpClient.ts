@@ -49,7 +49,6 @@ export async function fetchJsonWithRetry(
 
     try {
       const response = await fetch(url, { ...init, signal: controller.signal });
-      clearTimeout(timer);
 
       if (response.ok) {
         const text = await response.text();
@@ -85,8 +84,6 @@ export async function fetchJsonWithRetry(
         await sleep(delayMs);
       }
     } catch (err) {
-      clearTimeout(timer);
-
       if (err instanceof UpstreamPermanentError) {
         throw err;
       }
@@ -103,6 +100,8 @@ export async function fetchJsonWithRetry(
       if (attempt < cfg.maxAttempts) {
         await sleep(cfg.baseDelayMs * 2 ** (attempt - 1));
       }
+    } finally {
+      clearTimeout(timer);
     }
   }
 
